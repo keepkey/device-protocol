@@ -420,12 +420,12 @@ message Features {
     CAPABILITY_SESSION_TRUST_LIFETIME = 17;  // AdvancedMode survives Initialize but not ClearSession or a lock.
     CAPABILITY_SOLANA_CERTIFIED_REVIEW = 18;  // Certified Solana schemas are reviewed screen by screen, including the priority fee.
     CAPABILITY_SOLANA_LUT_ATTESTATION = 19;  // Lookup-table accounts attested for this exact message are shown (annotation only).
-    CAPABILITY_SOLANA_RUNTIME_REVIEW = 20;  // Solana transactions and messages are parsed strictly; anything unverifiable needs AdvancedMode.
+    CAPABILITY_SOLANA_RUNTIME_REVIEW = 20;  // Solana transactions and messages are parsed strictly; anything unverifiable needs AdvancedMode (transactions: see CAPABILITY_UNVERIFIED_TX_CONFIRM).
     CAPABILITY_STORAGE_V19_KDF = 21;  // Storage uses the v19 PIN key-derivation format.
     CAPABILITY_TENDERMINT_PROGRESS = 22;  // Each accepted Tendermint-family message counts as workflow progress for the idle lock.
     CAPABILITY_SAFE_RESET_CEREMONY = 23;  // An abandoned reset never leaves EntropyAck armed, and a second ResetDevice is refused while one is armed.
     CAPABILITY_THOR_DEPOSIT_REVIEW = 24;  // THORChain router deposits (legacy and with expiry) are decoded and reviewed.
-    CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode.
+    CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode (see CAPABILITY_UNVERIFIED_TX_CONFIRM).
     CAPABILITY_EIP712_CHUNKED_VALUES = 26;  // EIP-712 bytes and string values over 1024 bytes are sent in chunks, shown in full and hashed whole.
     CAPABILITY_CERTIFIED_CONTACTS = 27;  // A contact from an address book the user certified on this device is named on a plain send; the full address is still shown.
     CAPABILITY_SAFE_TYPED_CALLS = 28;  // Signed definitions review canonical SafeTx.data, including CALL-only MultiSend batches, bound to the full EIP-712 digest.
@@ -438,6 +438,7 @@ message Features {
     // claimed it is never remapped.
     CAPABILITY_MONERO_SIGNING = 31;  // Monero is signed entirely on the device; the host builds no proof and holds no secret.
     CAPABILITY_CERTIFIED_CONTACTS_ALL_CHAINS = 32; // ADDRESS_TEXT certificates and native signer recipient adapters; full raw destinations remain mandatory.
+    CAPABILITY_UNVERIFIED_TX_CONFIRM = 33; // With AdvancedMode off, an unrecognised EVM, Solana, TRON or TON transaction is not refused: it signs after a one-off "NOT VERIFIED" warning. Bare hashes and messages stay gated.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
