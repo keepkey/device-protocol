@@ -439,6 +439,9 @@ message Features {
     CAPABILITY_MONERO_SIGNING = 31;  // Monero is signed entirely on the device; the host builds no proof and holds no secret.
     CAPABILITY_CERTIFIED_CONTACTS_ALL_CHAINS = 32; // ADDRESS_TEXT certificates and native signer recipient adapters; full raw destinations remain mandatory.
     CAPABILITY_UNVERIFIED_TX_CONFIRM = 33; // With AdvancedMode off, an unrecognised EVM, Solana, TRON or TON transaction is not refused: it signs after a one-off "NOT VERIFIED" warning. Bare hashes and messages stay gated.
+    // 34 is taken by a Solana capability staged in the Desktop's copy of this
+    // file (CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA); 35 is free in both.
+    CAPABILITY_EVM_SIGNED_TOKEN_IDENTITY = 35; // EthereumTxMetadata key_id 0x81 adds a KeepKey-certified ERC-20 transfer entry as a token identity (chain, contract, decimals, symbol), used only where the firmware token table has no entry; it describes no transaction.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
