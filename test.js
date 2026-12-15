@@ -70,6 +70,50 @@ try {
   failed++
 }
 
+// Keep the original Solana transaction envelope and field 8 reservation.
+// Distinct byte patterns catch swapped challenge and genesis fields.
+{
+  const assert = require('assert')
+  const { MessageType, Features } = require('./lib/messages_pb')
+  const solana = require('./lib/messages-solana_pb')
+  const schema = proto.nested
+  const capability = 'CAPABILITY_SOLANA_TWO_STEP_SIGNING'
+  assert.strictEqual(Features.Capability[capability], 36)
+  assert.strictEqual(schema.Features.nested.Capability.values[capability], 36)
+  assert.ok(schema.SolanaSignTx.reserved.some(([first, last]) => first <= 8 && 8 <= last))
+  for (const [name, id] of [
+    ['SolanaSignTx', 752], ['SolanaSignedTx', 753], ['SolanaReviewStart', 758],
+    ['SolanaRefreshRequest', 759], ['SolanaReviewFinish', 760],
+  ]) {
+    const key = 'MessageType_' + name
+    assert.strictEqual(schema.MessageType.values[key], id)
+    assert.strictEqual(MessageType[key.toUpperCase()], id)
+  }
+  const genesis = Buffer.alloc(32, 0x11)
+  const challenge = Buffer.alloc(32, 0x22)
+  // A short synthetic raw_tx is enough to check the nested protobuf tags.
+  const tx = [0x0a, 4, 0x1a, 2, 0x80, 1]
+  for (const [name, bytes] of [
+    ['SolanaReviewStart', [...tx, 0x12, 32, ...genesis]],
+    ['SolanaRefreshRequest', [0x0a, 32, ...challenge]],
+    ['SolanaReviewFinish', [...tx, 0x12, 32, ...challenge, 0x1a, 32, ...genesis]],
+  ]) {
+    const message = solana[name].deserializeBinary(Uint8Array.from(bytes))
+    const fields = schema[name].fields
+    if (name !== 'SolanaRefreshRequest') {
+      assert.strictEqual(fields.transaction.rule, 'required')
+      assert.strictEqual(fields.genesis_hash.rule, 'required')
+      assert.deepStrictEqual(Array.from(message.getTransaction().getRawTx_asU8()), [0x80, 1])
+      assert.deepStrictEqual(Buffer.from(message.getGenesisHash_asU8()), genesis)
+    }
+    if (name !== 'SolanaReviewStart') {
+      assert.strictEqual(fields.challenge.rule, 'required')
+      assert.deepStrictEqual(Buffer.from(message.getChallenge_asU8()), challenge)
+    }
+    assert.deepStrictEqual(Array.from(message.serializeBinary()), bytes)
+  }
+}
+
 // Compare the signed wire integers to independent BigInt varints. Both the
 // setters and the deserializers must preserve every atomic unit.
 function checkUint64(Message, field, tag, decimal) {

@@ -158,6 +158,9 @@ enum MessageType {
   MessageType_SolanaMessageSignature = 755 [ (wire_out) = true ];
   MessageType_SolanaSignOffchainMessage = 756 [ (wire_in) = true ];
   MessageType_SolanaOffchainMessageSignature = 757 [ (wire_out) = true ];
+  MessageType_SolanaReviewStart = 758 [ (wire_in) = true ];
+  MessageType_SolanaRefreshRequest = 759 [ (wire_out) = true ];
+  MessageType_SolanaReviewFinish = 760 [ (wire_in) = true ];
 
   // Binance
   MessageType_BinanceGetAddress = 800 [ (wire_in) = true ];
@@ -442,6 +445,7 @@ message Features {
     // 34 is taken by a Solana capability staged in the Desktop's copy of this
     // file (CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA); 35 is free in both.
     CAPABILITY_EVM_SIGNED_TOKEN_IDENTITY = 35; // EthereumTxMetadata key_id 0x81 adds a KeepKey-certified ERC-20 transfer entry as a token identity (chain, contract, decimals, symbol), used only where the firmware token table has no entry; it describes no transaction.
+    CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
