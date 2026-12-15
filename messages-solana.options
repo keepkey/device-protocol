@@ -27,3 +27,7 @@ SolanaSignOffchainMessage.coin_name max_size:21
 SolanaSignOffchainMessage.message max_size:1212
 SolanaOffchainMessageSignature.public_key max_size:32
 SolanaOffchainMessageSignature.signature max_size:64
+SolanaReviewStart.genesis_hash max_size:32
+SolanaRefreshRequest.challenge max_size:32
+SolanaReviewFinish.challenge max_size:32
+SolanaReviewFinish.genesis_hash max_size:32

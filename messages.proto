@@ -157,6 +157,9 @@ enum MessageType {
   MessageType_SolanaMessageSignature = 755 [ (wire_out) = true ];
   MessageType_SolanaSignOffchainMessage = 756 [ (wire_in) = true ];
   MessageType_SolanaOffchainMessageSignature = 757 [ (wire_out) = true ];
+  MessageType_SolanaReviewStart = 758 [ (wire_in) = true ];
+  MessageType_SolanaRefreshRequest = 759 [ (wire_out) = true ];
+  MessageType_SolanaReviewFinish = 760 [ (wire_in) = true ];
 
   // Binance
   MessageType_BinanceGetAddress = 800 [ (wire_in) = true ];
@@ -396,6 +399,8 @@ message Features {
     CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode.
     CAPABILITY_EIP712_CHUNKED_VALUES = 26;  // EIP-712 bytes and string values over 1024 bytes are sent in chunks, shown in full and hashed whole.
     CAPABILITY_CERTIFIED_CONTACTS = 27;  // A contact from an address book the user certified on this device is named on a plain send; the full address is still shown.
+    // 28-35 are allocated on other firmware branches. Never infer support from version.
+    CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
   }
   repeated Capability capabilities = 30 [packed = true];
 }
