@@ -116,6 +116,7 @@ enum MessageType {
   MessageType_EthereumClearSignDefinitionAck = 1710 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionRequest = 1711 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionChunk = 1712 [ (wire_in) = true ];
+  MessageType_EthereumSignNearDeposit = 1713 [ (wire_in) = true ];
 
   // BIP-85
   MessageType_GetBip85Mnemonic = 120 [ (wire_in) = true ];
@@ -446,6 +447,7 @@ message Features {
     // file (CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA); 35 is free in both.
     CAPABILITY_EVM_SIGNED_TOKEN_IDENTITY = 35; // EthereumTxMetadata key_id 0x81 adds a KeepKey-certified ERC-20 transfer entry as a token identity (chain, contract, decimals, symbol), used only where the firmware token table has no entry; it describes no transaction.
     CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
+    CAPABILITY_NEAR_1CLICK_EVM_V1 = 37; // EthereumSignNearDeposit, signed 1Click ETH/USDT exact-input deposits on Ethereum.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.

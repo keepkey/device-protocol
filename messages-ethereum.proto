@@ -63,10 +63,38 @@ message EthereumSignTx {
 }
 
 /**
+ * Request: Review a signed NEAR Intents 1Click quote and sign its exact
+ * Ethereum mainnet payment in one operation. Requires capability 37.
+ * Never retry as EthereumSignTx. No preloads or continuation messages.
+ *
+ * V1 uses ascending protobuf field order, minimal encodings, one packed
+ * address_n, and no duplicate or unknown fields, including inside payment.
+ * Only the outer path selects the key. Payment omits both paths, address
+ * type, token shortcuts and tx_type. Specify type 0 or 2, chain_id 1,
+ * nonce, gas limit, the applicable price fields, to and value. Integers
+ * use minimal unsigned big endian bytes (empty for zero). Only USDT has
+ * data, exactly one complete transfer with data_length 68.
+ *
+ * @next PassphraseRequest
+ * @next PinMatrixRequest
+ * @next ButtonRequest
+ * @next EthereumTxRequest
+ * @next Failure
+ */
+message EthereumSignNearDeposit {
+	required uint32 version = 1;                    // 1
+	repeated uint32 address_n = 2 [packed = true];  // m/44'/60'/0'/0/0
+	required bytes manager_signature = 3;          // 64 raw Ed25519 bytes
+	required bytes quote_projection = 4;           // 1..1536 exact SDK signed JSON bytes
+	required EthereumSignTx payment = 5;
+}
+
+/**
  * Response: Device asks for more data from transaction payload, or returns the signature.
  * If data_length is set, device awaits that many more bytes of payload.
  * Otherwise, the signature_* fields contain the computed transaction signature. All three fields will be present.
  * @prev EthereumSignTx
+ * @prev EthereumSignNearDeposit
  * @next EthereumTxAck
  */
 message EthereumTxRequest {
