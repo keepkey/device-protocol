@@ -99,4 +99,34 @@ if (failed) {
   process.exit(1)
 }
 
+
+// The hand-encoded legacy client and generated messages must agree on every ID.
+{
+  const assert = require('node:assert/strict')
+  const { MessageType, Features } = require('./lib/messages_pb')
+  const { SolanaReviewStart, SolanaRefreshRequest, SolanaReviewFinish, SolanaSignTx } = require('./lib/messages-solana_pb')
+  assert.equal(MessageType.MESSAGETYPE_SOLANAREVIEWSTART, 758)
+  assert.equal(MessageType.MESSAGETYPE_SOLANAREFRESHREQUEST, 759)
+  assert.equal(MessageType.MESSAGETYPE_SOLANAREVIEWFINISH, 760)
+  const features = new Features()
+  features.setCapabilitiesList([33, 34, 36])
+  assert.deepEqual(Features.deserializeBinary(features.serializeBinary()).getCapabilitiesList(), [33, 34, 36])
+  const tx = new SolanaSignTx()
+  tx.setRawTx(Uint8Array.of(1, 2, 3))
+  const challenge = new Uint8Array(32).fill(7)
+  const request = new SolanaRefreshRequest()
+  request.setChallenge(challenge)
+  assert.deepEqual(SolanaRefreshRequest.deserializeBinary(request.serializeBinary()).getChallenge_asU8(), challenge)
+  for (const Type of [SolanaReviewStart, SolanaReviewFinish]) {
+    const message = new Type()
+    message.setTransaction(tx)
+    message.setGenesisHash(new Uint8Array(32).fill(42))
+    if (Type === SolanaReviewFinish) message.setChallenge(challenge)
+    const copy = Type.deserializeBinary(message.serializeBinary())
+    assert.deepEqual(copy.getTransaction().serializeBinary(), tx.serializeBinary())
+    assert.deepEqual(copy.getGenesisHash_asU8(), message.getGenesisHash_asU8())
+    if (Type === SolanaReviewFinish) assert.deepEqual(copy.getChallenge_asU8(), challenge)
+  }
+}
+
 console.log('All package validation checks passed')

@@ -399,7 +399,9 @@ message Features {
     CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode.
     CAPABILITY_EIP712_CHUNKED_VALUES = 26;  // EIP-712 bytes and string values over 1024 bytes are sent in chunks, shown in full and hashed whole.
     CAPABILITY_CERTIFIED_CONTACTS = 27;  // A contact from an address book the user certified on this device is named on a plain send; the full address is still shown.
-    // 28-35 are allocated on other firmware branches. Never infer support from version.
+    // 28-32 and 35 are allocated on other firmware branches. Never infer support from version.
+    CAPABILITY_SOLANA_CERTIFIED_LUT_20 = 33; // Certified Solana review accepts up to 20 attested lookup accounts.
+    CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA = 34; // Certified Solana schemas support exact layout guards.
     CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
   }
   repeated Capability capabilities = 30 [packed = true];
