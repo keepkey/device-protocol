@@ -116,7 +116,8 @@ enum MessageType {
   MessageType_EthereumClearSignDefinitionAck = 1710 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionRequest = 1711 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionChunk = 1712 [ (wire_in) = true ];
-  MessageType_EthereumSignNearDeposit = 1713 [ (wire_in) = true ];
+  reserved 1713;
+  MessageType_NearSwapOrder = 1714 [ (wire_in) = true ];
 
   // BIP-85
   MessageType_GetBip85Mnemonic = 120 [ (wire_in) = true ];
@@ -447,7 +448,8 @@ message Features {
     // file (CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA); 35 is free in both.
     CAPABILITY_EVM_SIGNED_TOKEN_IDENTITY = 35; // EthereumTxMetadata key_id 0x81 adds a KeepKey-certified ERC-20 transfer entry as a token identity (chain, contract, decimals, symbol), used only where the firmware token table has no entry; it describes no transaction.
     CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
-    CAPABILITY_NEAR_1CLICK_EVM_V1 = 37; // EthereumSignNearDeposit, signed 1Click ETH/USDT exact-input deposits on Ethereum.
+    reserved 37;
+    CAPABILITY_NEAR_SWAP_ORDER = 38;
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
@@ -1271,4 +1273,20 @@ message ClearsignAttestorSign {
 message ClearsignAttestorSignature {
   optional bytes signature = 1;   // 64-byte compact secp256k1 ECDSA; what it covers depends on the payload kind (see ClearsignAttestorSign)
   optional bytes public_key = 2;  // 33-byte compressed attestation pubkey
+}
+
+/**
+ * Review a manager-signed 1Click order for the next signing request.
+ * Each supplied path must derive the corresponding signed address.
+ * @next Success
+ * @next Failure
+ */
+message NearSwapOrder {
+  required uint32 version = 1; // 1
+  required bytes manager_signature = 2;
+  required bytes quote_projection = 3;
+  repeated uint32 payout_address_n = 4 [packed = true];
+  optional InputScriptType payout_script_type = 5;
+  repeated uint32 refund_address_n = 6 [packed = true];
+  optional InputScriptType refund_script_type = 7;
 }

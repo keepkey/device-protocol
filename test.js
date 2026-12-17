@@ -45,7 +45,7 @@ const requiredMessages = [
   'SolanaSignTx',
   'clearsign_certificate',
   'EthereumSignTypedData',
-  'EthereumSignNearDeposit',
+  'NearSwapOrder',
   'ZcashSignPCZT',
   'HiveSignOperations',
   'NearSignTx',
@@ -71,32 +71,20 @@ try {
   failed++
 }
 
-// A distinct request prevents older devices from silently ignoring a proof.
 {
   const assert = require('assert')
-  const { MessageType, Features } = require('./lib/messages_pb')
-  const { EthereumSignNearDeposit, EthereumSignTx } = require('./lib/messages-ethereum_pb')
-  const capability = 'CAPABILITY_NEAR_1CLICK_EVM_V1'
-  assert.strictEqual(Features.Capability[capability], 37)
-  assert.strictEqual(proto.nested.Features.nested.Capability.values[capability], 37)
-  assert.strictEqual(MessageType.MESSAGETYPE_ETHEREUMSIGNNEARDEPOSIT, 1713)
-  assert.strictEqual(proto.nested.MessageType.values.MessageType_EthereumSignNearDeposit, 1713)
-  const request = new EthereumSignNearDeposit()
+  const { MessageType, Features, NearSwapOrder } = require('./lib/messages_pb')
+  assert.strictEqual(Features.Capability.CAPABILITY_NEAR_SWAP_ORDER, 38)
+  assert.strictEqual(MessageType.MESSAGETYPE_NEARSWAPORDER, 1714)
+  assert.strictEqual(proto.nested.MessageType.values.MessageType_NearSwapOrder, 1714)
+  const request = new NearSwapOrder()
   request.setVersion(1)
-  request.setAddressNList([0x8000002c, 0x8000003c, 0x80000000, 0, 0])
   request.setManagerSignature(Uint8Array.from([17, 34]))
   request.setQuoteProjection(Uint8Array.from([123, 125]))
-  const tx = new EthereumSignTx()
-  tx.setChainId(1)
-  tx.setValue(new Uint8Array())
-  request.setPayment(tx)
-  const bytes = request.serializeBinary()
-  assert.strictEqual(Buffer.from(bytes).toString('hex'),
-    '08011211ac80808008bc80808008808080800800001a02112222027b7d2a0432006001')
-  assert.ok(EthereumSignNearDeposit.deserializeBinary(bytes).getPayment().hasValue())
-  for (const key of ['version', 'manager_signature', 'quote_projection', 'payment']) {
-    assert.strictEqual(proto.nested.EthereumSignNearDeposit.fields[key].rule, 'required')
-  }
+  request.setPayoutAddressNList([1, 2])
+  request.setRefundAddressNList([3])
+  assert.strictEqual(Buffer.from(request.serializeBinary()).toString('hex'),
+    '0801120211221a027b7d22020102320103')
 }
 
 // Keep the original Solana transaction envelope and field 8 reservation.
