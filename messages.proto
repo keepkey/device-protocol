@@ -91,6 +91,7 @@ enum MessageType {
   MessageType_EthereumVerifyMessage = 109 [ (wire_in) = true ];
   MessageType_EthereumMessageSignature = 110 [ (wire_out) = true ];
   MessageType_ChangeWipeCode = 111 [ (wire_in) = true ];
+  MessageType_SetPinFailureLimit = 118 [ (wire_in) = true ];
 
   // eip-712 messages
   MessageType_EthereumSignTypedHash = 112 [ (wire_in) = true ];
@@ -115,6 +116,8 @@ enum MessageType {
   MessageType_EthereumClearSignDefinitionAck = 1710 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionRequest = 1711 [ (wire_out) = true ];
   MessageType_EthereumClearSignDefinitionChunk = 1712 [ (wire_in) = true ];
+  reserved 1713;
+  MessageType_NearSwapOrder = 1714 [ (wire_in) = true ];
 
   // BIP-85
   MessageType_GetBip85Mnemonic = 120 [ (wire_in) = true ];
@@ -157,6 +160,9 @@ enum MessageType {
   MessageType_SolanaMessageSignature = 755 [ (wire_out) = true ];
   MessageType_SolanaSignOffchainMessage = 756 [ (wire_in) = true ];
   MessageType_SolanaOffchainMessageSignature = 757 [ (wire_out) = true ];
+  MessageType_SolanaReviewStart = 758 [ (wire_in) = true ];
+  MessageType_SolanaRefreshRequest = 759 [ (wire_out) = true ];
+  MessageType_SolanaReviewFinish = 760 [ (wire_in) = true ];
 
   // Binance
   MessageType_BinanceGetAddress = 800 [ (wire_in) = true ];
@@ -292,6 +298,37 @@ enum MessageType {
   MessageType_ClearsignAttestorPublicKey = 1701 [ (wire_out) = true ];
   MessageType_ClearsignAttestorSign = 1702 [ (wire_in) = true ];
   MessageType_ClearsignAttestorSignature = 1703 [ (wire_out) = true ];
+
+  // Monero (messages-monero.proto). Full on-device signer only; firmware
+  // that implements it reports CAPABILITY_MONERO_SIGNING.
+  MessageType_MoneroGetAddress = 1800 [ (wire_in) = true ];
+  MessageType_MoneroAddress = 1801 [ (wire_out) = true ];
+  MessageType_MoneroGetWatchKey = 1802 [ (wire_in) = true ];
+  MessageType_MoneroWatchKey = 1803 [ (wire_out) = true ];
+  MessageType_MoneroKeyImageExportInitRequest = 1804 [ (wire_in) = true ];
+  MessageType_MoneroKeyImageExportInitAck = 1805 [ (wire_out) = true ];
+  MessageType_MoneroKeyImageSyncStepRequest = 1806 [ (wire_in) = true ];
+  MessageType_MoneroKeyImageSyncStepAck = 1807 [ (wire_out) = true ];
+  MessageType_MoneroKeyImageSyncFinalRequest = 1808 [ (wire_in) = true ];
+  MessageType_MoneroKeyImageSyncFinalAck = 1809 [ (wire_out) = true ];
+  MessageType_MoneroTxInitRequest = 1810 [ (wire_in) = true ];
+  MessageType_MoneroTxInitAck = 1811 [ (wire_out) = true ];
+  MessageType_MoneroTxSetInputRequest = 1812 [ (wire_in) = true ];
+  MessageType_MoneroTxSetInputAck = 1813 [ (wire_out) = true ];
+  MessageType_MoneroTxInputViniRequest = 1814 [ (wire_in) = true ];
+  MessageType_MoneroTxInputViniAck = 1815 [ (wire_out) = true ];
+  MessageType_MoneroTxAllInputsSetRequest = 1816 [ (wire_in) = true ];
+  MessageType_MoneroTxAllInputsSetAck = 1817 [ (wire_out) = true ];
+  MessageType_MoneroTxSetOutputRequest = 1818 [ (wire_in) = true ];
+  MessageType_MoneroTxSetOutputAck = 1819 [ (wire_out) = true ];
+  MessageType_MoneroTxAllOutSetRequest = 1820 [ (wire_in) = true ];
+  MessageType_MoneroTxAllOutSetAck = 1821 [ (wire_out) = true ];
+  MessageType_MoneroTxSignInputRequest = 1822 [ (wire_in) = true ];
+  MessageType_MoneroTxSignInputAck = 1823 [ (wire_out) = true ];
+  MessageType_MoneroTxFinalRequest = 1824 [ (wire_in) = true ];
+  MessageType_MoneroTxFinalAck = 1825 [ (wire_out) = true ];
+  // 1826-1849 reserved for Monero (GetTxKey, LiveRefresh). Not defined yet;
+  // do not allocate them to anything else.
 }
 
 ////////////////////
@@ -388,16 +425,40 @@ message Features {
     CAPABILITY_SESSION_TRUST_LIFETIME = 17;  // AdvancedMode survives Initialize but not ClearSession or a lock.
     CAPABILITY_SOLANA_CERTIFIED_REVIEW = 18;  // Certified Solana schemas are reviewed screen by screen, including the priority fee.
     CAPABILITY_SOLANA_LUT_ATTESTATION = 19;  // Lookup-table accounts attested for this exact message are shown (annotation only).
-    CAPABILITY_SOLANA_RUNTIME_REVIEW = 20;  // Solana transactions and messages are parsed strictly; anything unverifiable needs AdvancedMode.
+    CAPABILITY_SOLANA_RUNTIME_REVIEW = 20;  // Solana transactions and messages are parsed strictly; anything unverifiable needs AdvancedMode (transactions: see CAPABILITY_UNVERIFIED_TX_CONFIRM).
     CAPABILITY_STORAGE_V19_KDF = 21;  // Storage uses the v19 PIN key-derivation format.
     CAPABILITY_TENDERMINT_PROGRESS = 22;  // Each accepted Tendermint-family message counts as workflow progress for the idle lock.
     CAPABILITY_SAFE_RESET_CEREMONY = 23;  // An abandoned reset never leaves EntropyAck armed, and a second ResetDevice is refused while one is armed.
     CAPABILITY_THOR_DEPOSIT_REVIEW = 24;  // THORChain router deposits (legacy and with expiry) are decoded and reviewed.
-    CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode.
+    CAPABILITY_TRON_TRC20_REVIEW = 25;  // TRC-20 transfers on firmware-trusted contracts clear-sign with symbol and decimals; other contracts need AdvancedMode (see CAPABILITY_UNVERIFIED_TX_CONFIRM).
     CAPABILITY_EIP712_CHUNKED_VALUES = 26;  // EIP-712 bytes and string values over 1024 bytes are sent in chunks, shown in full and hashed whole.
     CAPABILITY_CERTIFIED_CONTACTS = 27;  // A contact from an address book the user certified on this device is named on a plain send; the full address is still shown.
+    CAPABILITY_SAFE_TYPED_CALLS = 28;  // Signed definitions review canonical SafeTx.data, including CALL-only MultiSend batches, bound to the full EIP-712 digest.
+    CAPABILITY_ERC7730_TYPED_ITERATION = 29;  // A typed-data ERC-7730 definition may iterate one array (Seaport offer and consideration), each element's fields shown once, numbered i of n.
+    CAPABILITY_ERC7730_TYPED_SETTLEMENT = 30;  // A typed-data ERC-7730 order definition may mark what the order gives and pays out; the device then shows what this wallet gives and what it receives net, and warns on what it can tell from the order alone (nothing, or only unknown tokens, NFTs or dust, for what it gives).
+    // Monero: addresses, view-key export, key-image sync and transactions
+    // signed entirely on the device (Bulletproofs+ and CLSAG). 31 is the next
+    // free value after this branch's pending 28-30 (upstream master ends at
+    // 27). It is claimed only when it lands on upstream master, and once
+    // claimed it is never remapped.
+    CAPABILITY_MONERO_SIGNING = 31;  // Monero is signed entirely on the device; the host builds no proof and holds no secret.
+    CAPABILITY_CERTIFIED_CONTACTS_ALL_CHAINS = 32; // ADDRESS_TEXT certificates and native signer recipient adapters; full raw destinations remain mandatory.
+    CAPABILITY_UNVERIFIED_TX_CONFIRM = 33; // With AdvancedMode off, an unrecognised EVM, Solana, TRON or TON transaction is not refused: it signs after a one-off "NOT VERIFIED" warning. Bare hashes and messages stay gated.
+    // 34 is taken by a Solana capability staged in the Desktop's copy of this
+    // file (CAPABILITY_SOLANA_GUARDED_CERTIFIED_SCHEMA); 35 is free in both.
+    CAPABILITY_EVM_SIGNED_TOKEN_IDENTITY = 35; // EthereumTxMetadata key_id 0x81 adds a KeepKey-certified ERC-20 transfer entry as a token identity (chain, contract, decimals, symbol), used only where the firmware token table has no entry; it describes no transaction.
+    CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
+    reserved 37;
+    CAPABILITY_NEAR_SWAP_ORDER = 38;
+    CAPABILITY_NEAR_SWAP_MATCHED = 39; // Order review shows the verified deposit first; a payment whose recipient and amount both equal the signed deposit shows the NEAR 1CLICK page in place of the ordinary output page, and another amount or asset to that deposit, or a second payment of it, is refused with a NEAR 1CLICK REFUSED page.
   }
   repeated Capability capabilities = 30 [packed = true];
+  // 31 and 32 are held by the duress-passphrase branch.
+  optional uint32 pin_failures =
+      33; // Failed PIN attempts since the last correct PIN, as stored on the
+          // device. Sent only when a PIN is set, and readable without the PIN.
+          // When N > 2 the next PIN request first waits 2^N seconds. Absent
+          // on older firmware: a host must not read that as zero.
 }
 
 /**
@@ -1153,6 +1214,16 @@ message ChangeWipeCode {
   optional bool remove = 1; // is wipe code removal requested?
 }
 
+/** Write-only policy for consecutive incorrect device PIN submissions.
+ * Zero clears the limit. Positive values require fresh device authorization.
+ * There is intentionally no enrollment, threshold or remaining-attempt query.
+ * @next Success
+ * @next Failure
+ */
+message SetPinFailureLimit {
+  required uint32 attempts = 1;
+}
+
 //////////////////////////
 // Clearsign attestor   //
 //////////////////////////
@@ -1203,4 +1274,20 @@ message ClearsignAttestorSign {
 message ClearsignAttestorSignature {
   optional bytes signature = 1;   // 64-byte compact secp256k1 ECDSA; what it covers depends on the payload kind (see ClearsignAttestorSign)
   optional bytes public_key = 2;  // 33-byte compressed attestation pubkey
+}
+
+/**
+ * Review a manager-signed 1Click order for the next signing request.
+ * Each supplied path must derive the corresponding signed address.
+ * @next Success
+ * @next Failure
+ */
+message NearSwapOrder {
+  required uint32 version = 1; // 1
+  required bytes manager_signature = 2;
+  required bytes quote_projection = 3;
+  repeated uint32 payout_address_n = 4 [packed = true];
+  optional InputScriptType payout_script_type = 5;
+  repeated uint32 refund_address_n = 6 [packed = true];
+  optional InputScriptType refund_script_type = 7;
 }
