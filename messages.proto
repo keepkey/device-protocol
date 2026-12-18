@@ -450,7 +450,7 @@ message Features {
     CAPABILITY_SOLANA_TWO_STEP_SIGNING = 36; // One-use Solana review with recent blockhash refresh and final device confirmation.
     reserved 37;
     CAPABILITY_NEAR_SWAP_ORDER = 38;
-    CAPABILITY_NEAR_SWAP_MATCHED = 39; // Order review shows the verified deposit first; a payment whose recipient and amount both equal the signed deposit shows the NEAR 1CLICK page in place of the ordinary output page, and a different amount to that deposit is refused.
+    CAPABILITY_NEAR_SWAP_MATCHED = 39; // Order review shows the verified deposit first; a payment whose recipient and amount both equal the signed deposit shows the NEAR 1CLICK page in place of the ordinary output page, and another amount or asset to that deposit, or a second payment of it, is refused with a NEAR 1CLICK REFUSED page.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
