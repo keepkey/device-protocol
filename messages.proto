@@ -451,6 +451,8 @@ message Features {
     reserved 37;
     CAPABILITY_NEAR_SWAP_ORDER = 38;
     CAPABILITY_NEAR_SWAP_MATCHED = 39; // Order review shows the verified deposit first; a payment whose recipient and amount both equal the signed deposit shows the NEAR 1CLICK page in place of the ordinary output page, and another amount or asset to that deposit, or a second payment of it, is refused with a NEAR 1CLICK REFUSED page.
+    CAPABILITY_DIGIDOLLAR_ADDRESS = 40; // GetAddress with digidollar set returns and shows the DigiDollar (DD...) address of a DigiByte m/86'/20'/a'/c/i key; SignTx refuses a DigiDollar-marked version and any zero-value taproot input.
+    CAPABILITY_DIGIDOLLAR_TRANSFER = 41; // Reserved for signing DigiDollar transfers; not yet advertised by any firmware.
   }
   repeated Capability capabilities = 30 [packed = true];
   // 31 and 32 are held by the duress-passphrase branch.
@@ -657,6 +659,7 @@ message GetAddress {
   optional InputScriptType script_type = 5
       [ default = SPENDADDRESS ]; // used to distinguish between various address
                                   // formats (non-segwit, segwit, etc.)
+  optional bool digidollar = 6; // DigiByte SPENDTAPROOT only: return and show the DigiDollar (DD...) encoding of the same BIP-86 output key.
 }
 
 /**
