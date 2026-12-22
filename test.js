@@ -75,6 +75,7 @@ try {
   const assert = require('assert')
   const { MessageType, Features, NearSwapOrder } = require('./lib/messages_pb')
   assert.strictEqual(Features.Capability.CAPABILITY_NEAR_SWAP_ORDER, 38)
+  assert.strictEqual(Features.Capability.CAPABILITY_NEAR_SWAP_MATCHED, 39)
   assert.strictEqual(MessageType.MESSAGETYPE_NEARSWAPORDER, 1714)
   assert.strictEqual(proto.nested.MessageType.values.MessageType_NearSwapOrder, 1714)
   const request = new NearSwapOrder()
@@ -85,6 +86,11 @@ try {
   request.setRefundAddressNList([3])
   assert.strictEqual(Buffer.from(request.serializeBinary()).toString('hex'),
     '0801120211221a027b7d22020102320103')
+  // Distinct script types (SPENDWITNESS 3, SPENDTAPROOT 5) pin fields 5 and 7.
+  request.setPayoutScriptType(3)
+  request.setRefundScriptType(5)
+  assert.strictEqual(Buffer.from(request.serializeBinary()).toString('hex'),
+    '0801120211221a027b7d220201022803320103' + '3805')
 }
 
 // Keep the original Solana transaction envelope and field 8 reservation.
