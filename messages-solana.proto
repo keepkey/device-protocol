@@ -195,3 +195,42 @@ message SolanaOffchainMessageSignature {
     optional bytes public_key = 1;          // 32-byte Ed25519 public key
     optional bytes signature = 2;           // 64-byte Ed25519 signature over the envelope
 }
+
+/**
+ * Start a fully verified, single-signer Solana review. The nested raw_tx is
+ * the serialized legacy or v0 message without signature slots. The genesis
+ * hash is the 32-byte decoded cluster identifier, not proof of RPC integrity.
+ * A successful start MUST NOT sign. Use only when capability 36 is advertised.
+ * @next SolanaRefreshRequest
+ * @next Failure
+ */
+message SolanaReviewStart {
+    required SolanaSignTx transaction = 1;
+    required bytes genesis_hash = 2;
+}
+
+/**
+ * The reviewed transaction is retained as a volatile device commitment.
+ * A random 32-byte challenge authorizes one continuation, never a signature.
+ * @prev SolanaReviewStart
+ * @next SolanaReviewFinish
+ * @next Cancel
+ */
+message SolanaRefreshRequest {
+    required bytes challenge = 1;
+}
+
+/**
+ * Present the same transaction with the recent blockhash refreshed and any
+ * transaction-bound proofs recomputed. All other message bytes, identities
+ * and reviewed terms must match. Requires final confirmation on the device.
+ * Cancel or failure invalidates the review. Do not retry with SolanaSignTx.
+ * @prev SolanaRefreshRequest
+ * @next SolanaSignedTx
+ * @next Failure
+ */
+message SolanaReviewFinish {
+    required SolanaSignTx transaction = 1;
+    required bytes challenge = 2;
+    required bytes genesis_hash = 3;
+}
